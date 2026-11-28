@@ -3,13 +3,13 @@ import numpy as np
 import sympy as sp
 import matplotlib.pyplot as plt
 
-# constants
-g = sp.Symbol('g')
-m_1 = sp.Symbol('m_1')
-l_1 = sp.Symbol('l_1')
+import CommonFunctions as cf
 
 # assign values to constants
-symbolvaluedict = {g: 9.82, m_1: 10, l_1: 3}
+# assign values to constants
+symbolvalues = [9.82,   # g
+                10,     # m_1
+                3]      # l_1
 
 def EnergyErrorSTD(energy_array, sigma_width = 5, res = 100):
     mean = np.mean(energy_array)
@@ -26,51 +26,8 @@ def EnergyDeviation(energy_array):
     zeroed_array *= zeroed_array
     return zeroed_array, np.sum(zeroed_array)
 
-def DeriveFunctions(svd):
-    t = sp.Symbol('t') # time
 
-    x0 = sp.Function('x0')(t)   # theta
-    x1 = x0.diff(t)             # theta prime
-
-    X0 = sp.Function('X0')(t)
-    X1 = sp.Function('X1')(t)   # replacement function, magic trick
-    X2 = sp.Symbol('X2')
-
-    # Kinetic energy E_k = mv^2/2
-    E_k1 = m_1 * l_1 * l_1 * x1 * x1 / 2
-
-    # Potential energy E_p = mgh
-    E_p1 = m_1 * g * l_1 * (1-sp.cos(x0))
-
-    # Langangian
-    T = E_k1     # sum of E_k
-    V = E_p1     # sum of E_p
-    L = T - V           # the lagrangian
-    E_m = T + V         # sum of all energy
-
-    # with respect to theta
-    x_expr = (L.diff(x1).diff(t) - L.diff(x0))
-    x_expr = x_expr.subs(x0.diff(t),X1)
-    x_expr = x_expr.subs(X1.diff(t),X2)
-    x_expr = x_expr.subs(x0,X0)
-
-    # replacing symbols
-    E_m = E_m.subs({x0:X0, x1:X1})
-
-    # solve and convert to list
-    eqx = sp.Eq(x_expr,0)    # x_expr = 0
-    sol_dict = sp.solve([eqx], X2) # solve for x'' and y''
-    # sol_keys = list(sol_dict.keys())      # probably not nessecary
-    sol_vals = list(sol_dict.values())
-
-    # Finished functions!!!
-    X2 = sp.simplify(sol_dict[X2].subs(svd))
-
-    E_m = sp.simplify(E_m.subs(svd))
-
-    return E_m, X0, X1, X2
-
-E_m, X0, X1, X2 = DeriveFunctions(symbolvaluedict)
+E_m, X0, X1, X2 = cf.DeriveFunctionsSP(symbolvalues)
 
 print(E_m, X0, X1, X2)
 
