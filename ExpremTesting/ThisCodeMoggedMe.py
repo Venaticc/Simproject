@@ -17,11 +17,6 @@ l_2 = sp.Symbol('l_2')
 symbolvaluedict = {g: 9.82, m_1: 10, m_2: 2, l_1: 3, l_2: 4}
 
 
-# the Lyapunov-exponent
-def LyapunovExponent(omega_array):
-    return np.mean(np.log(abs(omega_array)))
-
-
 # finds the functions for the angular acceleration of both angles and the total mechanical energy
 def DeriveFunctions(svd):
     t = sp.Symbol('t') # time

@@ -107,3 +107,4 @@ def DeriveFunctionsSP(sv):
     E_m = sp.simplify(E_m.subs(svd))
 
     return E_m, X0, X1, X2
+
