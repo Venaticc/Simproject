@@ -78,19 +78,6 @@ E_d = (np.mean(abs(E_m_array - E_m_array[0])) / E_m_array[0])
 # Time to run sim
 print(time.time() - timestamp)
 
-print(LeX, LeY)
-
-if False:
-    for delta in np.linspace(0, 1, 10):
-        timestamp = time.time()
-        t_array, anX_sim, anY_sim, omX_sim, omY_sim, E_m_array = SimulateDoublePendulumRK4(0.001, 0, 20, m.pi, 1, 0, 0)
-        print(E_m_array[0])
-        plt.plot(t_array, np.abs(E_m_array - E_m_array[0]), '-r')
-        plt.axis("tight")
-        plt.show()
-        print(E_m_array)
-        print(time.time() - timestamp)
-
 
 if True:
     # graph of angles over time
