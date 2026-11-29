@@ -83,7 +83,7 @@ def SimDPRK4LySpectrum(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q):
     num_q = (t_q - t_start)/h
     num_steps = (t_end - t_q)/h
     if num_q % 1 != 0 or num_steps % 1 != 0:
-        raise ValueError('h must divde cleanly')
+        raise ValueError('h must divide cleanly')
     num_q, num_steps = int(num_q), int(num_steps)
 
     t = t_start

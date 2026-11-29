@@ -22,7 +22,6 @@ symbolvalues = [9.82,   # g
 E_m, X0, Y0, X1, Y1, X2, Y2 = cf.DeriveFunctionsDP(symbolvalues)
 
 
-
 def fX(t, angleX, angleY, omegaX, omegaY):
     return omegaX
 

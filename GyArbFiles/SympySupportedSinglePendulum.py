@@ -26,7 +26,7 @@ def EnergyDeviation(energy_array):
     zeroed_array *= zeroed_array
     return zeroed_array, np.sum(zeroed_array)
 
-
+# creates the functions
 E_m, X0, X1, X2 = cf.DeriveFunctionsSP(symbolvalues)
 
 print(E_m, X0, X1, X2)

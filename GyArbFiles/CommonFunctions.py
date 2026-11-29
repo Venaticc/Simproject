@@ -55,9 +55,7 @@ def DeriveFunctionsDP(sv):
     E_m = E_m.subs({x0:X0, x1:X1, y0:Y0, y1:Y1})
 
     # solve and convert to list
-    eqx = sp.Eq(x_expr,0)    # x_expr = 0
-    eqy = sp.Eq(y_expr, 0)   # y_expr = 0
-    sol_dict = sp.solve([eqx, eqy], X2, Y2) # solve for x'' and y''
+    sol_dict = sp.solve([x_expr, y_expr], X2, Y2) # solve for x'' and y''
 
     # Finished functions!!!
     X2 = sp.simplify(sol_dict[X2].subs(svd))
@@ -66,6 +64,7 @@ def DeriveFunctionsDP(sv):
     E_m = sp.simplify(E_m.subs(svd))
 
     return E_m, X0, Y0, X1, Y1, X2, Y2
+
 
 
 # same but for a single pendulum
@@ -100,10 +99,7 @@ def DeriveFunctionsSP(sv):
     E_m = E_m.subs({x0:X0, x1:X1})
 
     # solve and convert to list
-    eqx = sp.Eq(x_expr,0)    # x_expr = 0
-    sol_dict = sp.solve([eqx], X2) # solve for x'' and y''
-    # sol_keys = list(sol_dict.keys())      # probably not nessecary
-    sol_vals = list(sol_dict.values())
+    sol_dict = sp.solve([x_expr], X2) # solve for x'' and y''
 
     # Finished functions!!!
     X2 = sp.simplify(sol_dict[X2].subs(svd))
