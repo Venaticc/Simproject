@@ -35,13 +35,13 @@ Y2lambda = sp.lambdify((X0, Y0, X1, Y1), Y2)
 E_mlambda = sp.lambdify((X0, Y0, X1, Y1), E_m)
 
 def CalculateDPESM(h, t, angleX, angleY, omegaX, omegaY):
-    omegaX = h*X2lambda(angleX, angleY, omegaX, omegaY)
-    omegaY = h*Y2lambda(angleX, angleY, omegaX, omegaY)
+    anX = angleX + omegaX*h
+    anY = angleY + omegaY*h
 
-    angleX = omegaX*h
-    angleY = omegaY*h
+    omX = omegaX + h*X2lambda(angleX, angleY, omegaX, omegaY)
+    omY = omegaY + h*Y2lambda(angleX, angleY, omegaX, omegaY)
 
-    return angleX, angleY, omegaX, omegaY
+    return anX, anY, omX, omY
 
 
 def SimulateDPESM(h, t_start, t_end, angleX, angleY, omegaX, omegaY):

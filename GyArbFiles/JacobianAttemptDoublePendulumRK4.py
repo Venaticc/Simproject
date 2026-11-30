@@ -16,6 +16,7 @@ symbolvalues = [9.82,   # g
 # creates the functions
 E_m, X0, Y0, X1, Y1, X2, Y2 = cf.DeriveFunctionsDP(symbolvalues)
 
+
 E_mlambda = sp.lambdify((X0, Y0, X1, Y1), E_m)
 
 # two part array for the angular velocities
@@ -23,7 +24,8 @@ def fXY(t, angleX, angleY, omegaX, omegaY):
     return np.array([omegaX, omegaY])
 
 # two part array for the angular acceleration
-gXYlambda = sp.lambdify((X0, Y0, X1, Y1), [X2, Y2], 'numpy')
+
+gXYlambda = sp.lambdify((X0, Y0, X1, Y1), [X2, Y2], 'numpy', cse=True)
 def gXY(t, angleX, angleY, omegaX, omegaY):
     return gXYlambda(angleX, angleY, omegaX, omegaY)
 
@@ -44,13 +46,13 @@ def CalculateDPRK4(h, t, angleX, angleY, omegaX, omegaY):
 f_vec = sp.Matrix([X1, Y1, X2, Y2])
 x_vec = sp.Matrix([X0, Y0, X1, Y1])
 J_sym = f_vec.jacobian(x_vec)
-Jlambda = sp.lambdify((X0, Y0, X1, Y1), J_sym, 'numpy')
+Jlambda = sp.lambdify((X0, Y0, X1, Y1), J_sym, 'numpy', cse=True)
 
 
 # Run RK4 step simulation for a double pendulum
 def SimDPRK4LySpectrum(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q):
     num_q = (t_q - t_start)/h
-    num_steps = (t_end - t_q)/h
+    num_steps = (t_end - t_start)/h
     if num_q % 1 != 0 or num_steps % 1 != 0:
         raise ValueError('h must divide cleanly')
     num_q, num_steps = int(num_q), int(num_steps)
@@ -62,26 +64,48 @@ def SimDPRK4LySpectrum(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q):
     I = np.eye(4)
     Sigma = np.zeros(4)
 
-    for i in np.arange(num_q):
-        J = np.array(Jlambda(*states))
-        M = I + J*h
-
-        Q, R = np.linalg.qr(M @ Q)
-
-        states = np.array(CalculateDPRK4(h, t, *states))
-        t += h
-
     for i in np.arange(num_steps):
         J = np.array(Jlambda(*states))
         M = I + J*h
 
         Q, R = np.linalg.qr(M @ Q)
-        Sigma += np.log(np.abs(np.diag(R)))
+        if i >= num_q:
+            Sigma += np.log(np.abs(np.diag(R)))
 
         states = np.array(CalculateDPRK4(h, t, *states))
         t += h
 
-    return Sigma / (t_end - t_q)
+
+    return Sigma / ((num_steps - num_q) * h)
+
+def QuickDPRK4LySpec(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q, QR_every):
+    num_q = (t_q - t_start)/h
+    num_steps = (t_end - t_start)/h
+    if num_q % 1 != 0 or num_steps % 1 != 0:
+        raise ValueError('h must divide cleanly')
+    num_q, num_steps = int(num_q), int(num_steps)
+
+    t = t_start
+
+    states = np.array([angleX, angleY, omegaX, omegaY])
+    Q = np.eye(4)
+    I = np.eye(4)
+    Sigma = np.zeros(4)
+
+    for i in np.arange(num_steps):
+        J = np.array(Jlambda(*states))
+        M = (I + J*h)
+        Q = M @ Q
+
+        if (i + 1) % QR_every == 0:
+            Q, R = np.linalg.qr(Q)
+            if i >= num_q:
+                Sigma += np.log(np.abs(np.diag(R)))
+
+        states = np.array(CalculateDPRK4(h, t, *states))
+        t += h
+
+    return Sigma / ((num_steps // QR_every - num_q // QR_every) * QR_every * h)
 
 
 
@@ -90,9 +114,29 @@ print(time.time() - timestamp)
 timestamp = time.time()
 
 # Run the simulation
-LySpec = SimDPRK4LySpectrum(0.0001, 0, 200, -2, 2, 0, 0, 20)
+a = 16
+completeLySpec = np.empty((a, a), dtype=object)
+lambda_1map = np.zeros((a, a))
+lambda_4map = np.zeros((a, a))
 
-lambda_1 = LySpec[0]
+for i, theta in enumerate(np.linspace(0, 2*np.pi, a)):
+    for j, phi in enumerate(np.linspace(0, 2*np.pi, a)):
+        LySpec1 = QuickDPRK4LySpec(0.001, 0, 100, theta, phi, 0, 0, 10, 20)
+        completeLySpec[j, i] = LySpec1
+        lambda_1map[j, i] = LySpec1[0]
+        lambda_4map[j, i] = LySpec1[3]
+        print(time.time() - timestamp)
+
+plt.imshow(lambda_1map, cmap='gray', extent=(0, 2*np.pi, 0, 2*np.pi), origin='lower')
+plt.colorbar()
+plt.show()
+
+print(lambda_1map)
+print(lambda_4map)
+print(lambda_1map + lambda_4map)
+
+print(completeLySpec)
+np.save('completeLySpec.npy', completeLySpec)
 
 # Time to run sim
 print(time.time() - timestamp)

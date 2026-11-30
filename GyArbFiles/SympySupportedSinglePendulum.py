@@ -36,12 +36,11 @@ X2lambda = sp.lambdify((X0, X1), X2)
 E_mlambda = sp.lambdify((X0, X1), E_m)
 
 def CalculateSPESM(h, t, angleX, omegaX):
+    anX = angleX + omegaX*h
 
-    omegaX = omegaX + h*X2lambda(angleX, omegaX)
+    omX = omegaX + h*X2lambda(angleX, omegaX)
 
-    angleX = angleX + omegaX*h
-
-    return angleX, omegaX
+    return anX, omX
 
 
 def SimulateSPESM(h, t_start, t_end, angleX, omegaX):
