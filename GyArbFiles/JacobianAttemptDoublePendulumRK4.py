@@ -114,7 +114,7 @@ print(time.time() - timestamp)
 timestamp = time.time()
 
 # Run the simulation
-a = 16
+a = 32
 completeLySpec = np.empty((a, a), dtype=object)
 lambda_1map = np.zeros((a, a))
 lambda_4map = np.zeros((a, a))
@@ -122,12 +122,12 @@ lambda_4map = np.zeros((a, a))
 for i, theta in enumerate(np.linspace(0, 2*np.pi, a)):
     for j, phi in enumerate(np.linspace(0, 2*np.pi, a)):
         LySpec1 = QuickDPRK4LySpec(0.001, 0, 100, theta, phi, 0, 0, 10, 20)
-        completeLySpec[j, i] = LySpec1
+        #completeLySpec[j, i] = LySpec1
         lambda_1map[j, i] = LySpec1[0]
-        lambda_4map[j, i] = LySpec1[3]
+        #lambda_4map[j, i] = LySpec1[3]
         print(time.time() - timestamp)
 
-plt.imshow(lambda_1map, cmap='gray', extent=(0, 2*np.pi, 0, 2*np.pi), origin='lower')
+plt.imshow(lambda_1map, cmap='gray', extent=(0, 2*np.pi, 0, 2*np.pi), interpolation=None, origin='lower')
 plt.colorbar()
 plt.show()
 
@@ -136,7 +136,7 @@ print(lambda_4map)
 print(lambda_1map + lambda_4map)
 
 print(completeLySpec)
-np.save('completeLySpec.npy', completeLySpec)
+#np.save('completeLySpec.npy', completeLySpec)
 
 # Time to run sim
 print(time.time() - timestamp)
