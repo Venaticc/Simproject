@@ -15,8 +15,8 @@ skip_size = 50
 
 # assign values to constants
 symbolvalues = [9.82,   # g
-                10, 2,  # m_1 m_2
-                3,  4]  # l_1 l_2
+                1, 1,  # m_1 m_2
+                1,  1]  # l_1 l_2
 
 # creates the functions
 E_m, X0, Y0, X1, Y1, X2, Y2 = cf.DeriveFunctionsDP(symbolvalues)
@@ -113,5 +113,5 @@ def animate(i):
 
 ani = animation.FuncAnimation(
     fig, animate, len(t_anim), interval=anim_h * len(t_anim), blit=True)
-if 0: ani.save("animation.gif", writer='pillow', fps=round(1/anim_h), dpi=100)
+ani.save("animation.gif", writer='pillow', fps=round(1/anim_h), dpi=100)
 plt.show()

@@ -10,8 +10,8 @@ timestamp = time.time()
 
 # assign values to constants
 symbolvalues = [9.82,   # g
-                10, 2,  # m_1 m_2
-                3,  4]  # l_1 l_2
+                1, 1,  # m_1 m_2
+                1,  1]  # l_1 l_2
 
 # creates the functions
 E_m, X0, Y0, X1, Y1, X2, Y2 = cf.DeriveFunctionsDP(symbolvalues)
