@@ -58,10 +58,6 @@ def DeriveFunctionsDP(sv):
     sol_dict = sp.solve([x_expr, y_expr], X2, Y2) # solve for x'' and y''
 
     # Finished functions!!!
-
-    print(sp.simplify(sol_dict[X2]))
-    print(sp.simplify(sol_dict[Y2]))
-
     X2 = sp.simplify(sol_dict[X2].subs(svd))
     Y2 = sp.simplify(sol_dict[Y2].subs(svd))
 

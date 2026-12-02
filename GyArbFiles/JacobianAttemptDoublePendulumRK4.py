@@ -143,28 +143,32 @@ timestamp = time.time()
 
 
 # run the simulation
-a = 32
-completeLySpec = np.empty((a, a), dtype=object)
-lambda_1map = np.zeros((a, a))
-lambda_4map = np.zeros((a, a))
+a = 2 # - - -
+b = a # | | |
+completeLySpec = np.empty((b, a), dtype=object)
+lambda_1table = np.zeros((b, a))
+lambda_4table = np.zeros((b, a))
+
+ext = (0, 2*np.pi, 0, 2*np.pi)
+color = 'gray'
 
 for i, theta in enumerate(np.linspace(0, 2*np.pi, a)):
-    for j, phi in enumerate(np.linspace(0, 2*np.pi, a)):
+    for j, phi in enumerate(np.linspace(0, 2*np.pi, b)):
         LySpec1 = QuickDPRK4Lymax(0.001, 0, 100, theta, phi, 0, 0, 10, 20)
         completeLySpec[j, i] = LySpec1
-        lambda_1map[j, i] = LySpec1
+        lambda_1table[j, i] = LySpec1[0]
     print(time.time() - timestamp)
 
-plt.imshow(lambda_1map, cmap='gray', extent=(0, 2*np.pi, 0, 2*np.pi), interpolation=None, origin='lower')
+plt.imshow(lambda_1table, cmap=color, extent=ext, interpolation=None, origin='lower')
 plt.colorbar()
 plt.show()
 
-print(lambda_1map)
-print(lambda_4map)
-print(lambda_1map + lambda_4map)
+print(lambda_1table)
+print(lambda_4table)
+print(lambda_1table + lambda_4table)
 
 print(completeLySpec)
-np.save('completeLySpec.npy', completeLySpec)
+np.save(f'LySpec{b}x{a}.npy', completeLySpec)
 
 # Time to run sim
 print(time.time() - timestamp)
