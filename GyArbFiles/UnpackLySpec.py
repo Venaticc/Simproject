@@ -20,9 +20,7 @@ def LySpecDecoder(LySpec, lambda_index=0, ext=(0, 2*np.pi, 0, 2*np.pi), color='g
     plt.colorbar()
     plt.show()
 
-def LymaxDecoder(lambda_1table):
-    ext = (0, 2*np.pi, 0, 2*np.pi)
-    color = 'gray'
+def LymaxDecoder(lambda_1table, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray'):
 
     plt.imshow(lambda_1table, cmap=color, extent=ext, interpolation=None, origin='lower')
     plt.colorbar()
