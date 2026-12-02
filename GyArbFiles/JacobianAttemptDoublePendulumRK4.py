@@ -10,8 +10,8 @@ timestamp = time.time()
 
 # assign values to constants
 symbolvalues = [9.82,   # g
-                1, 1,  # m_1 m_2
-                1,  1]  # l_1 l_2
+                10, 2,  # m_1 m_2
+                3,  4]  # l_1 l_2
 
 # creates the functions
 E_m, X0, Y0, X1, Y1, X2, Y2 = cf.DeriveFunctionsDP(symbolvalues)
@@ -107,23 +107,52 @@ def QuickDPRK4LySpec(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q, QR_
 
     return Sigma / ((num_steps // QR_every - num_q // QR_every) * QR_every * h)
 
+def QuickDPRK4Lymax(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q, QR_every):
+    num_q = (t_q - t_start)/h
+    num_steps = (t_end - t_start)/h
+    if num_q % 1 != 0 or num_steps % 1 != 0:
+        raise ValueError('h must divide cleanly')
+    num_q, num_steps = int(num_q), int(num_steps)
+
+    t = t_start
+
+    states = np.array([angleX, angleY, omegaX, omegaY])
+    Q = np.eye(4)
+    I = np.eye(4)
+    Sigma = 0
+
+    for i in np.arange(num_steps):
+        J = np.array(Jlambda(*states))
+        M = (I + J*h)
+        Q = M @ Q
+
+        if (i + 1) % QR_every == 0:
+            Q, R = np.linalg.qr(Q)
+            if i >= num_q:
+                Sigma += np.log(np.abs(R[0,0]))
+
+        states = np.array(CalculateDPRK4(h, t, *states))
+        t += h
+
+    return Sigma / ((num_steps // QR_every - num_q // QR_every) * QR_every * h)
 
 
 # time to define all functions and expressions
 print(time.time() - timestamp)
 timestamp = time.time()
 
-# Run the simulation
-a = 64
+
+# run the simulation
+a = 32
 completeLySpec = np.empty((a, a), dtype=object)
 lambda_1map = np.zeros((a, a))
 lambda_4map = np.zeros((a, a))
 
 for i, theta in enumerate(np.linspace(0, 2*np.pi, a)):
     for j, phi in enumerate(np.linspace(0, 2*np.pi, a)):
-        LySpec1 = QuickDPRK4LySpec(0.001, 0, 100, theta, phi, 0, 0, 10, 20)
+        LySpec1 = QuickDPRK4Lymax(0.001, 0, 100, theta, phi, 0, 0, 10, 20)
         completeLySpec[j, i] = LySpec1
-        lambda_1map[j, i] = LySpec1[0]
+        lambda_1map[j, i] = LySpec1
     print(time.time() - timestamp)
 
 plt.imshow(lambda_1map, cmap='gray', extent=(0, 2*np.pi, 0, 2*np.pi), interpolation=None, origin='lower')
@@ -131,6 +160,8 @@ plt.colorbar()
 plt.show()
 
 print(lambda_1map)
+print(lambda_4map)
+print(lambda_1map + lambda_4map)
 
 print(completeLySpec)
 np.save('completeLySpec.npy', completeLySpec)
