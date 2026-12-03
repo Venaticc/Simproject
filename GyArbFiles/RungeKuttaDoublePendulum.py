@@ -19,6 +19,19 @@ E_m, X0, Y0, X1, Y1, X2, Y2 = cf.DeriveFunctionsDP(symbolvalues)
 
 E_mlambda = sp.lambdify((X0, Y0, X1, Y1), E_m)
 
+# way to measure how much the energy trails of the correct value of arr[0]
+def EnergyDeviation(arr):
+    # if arr[0] is zero the pendulum must remain at zero, and so must equal zero
+    if arr[0] == 0:
+        return 0
+    else:
+        return np.mean(abs(arr - arr[0])) / arr[0]
+
+# standard devation, dd0f = 1 for sample
+def StDev(arr):
+    return np.std(arr, ddof=0)
+
+
 # two part array for the angular velocities
 def fXY(t, angleX, angleY, omegaX, omegaY):
     return np.array([omegaX, omegaY])
@@ -40,7 +53,6 @@ def CalculateDPRK4(h, t, angleX, angleY, omegaX, omegaY):
     kr_3 = h * fgfunc(t + h/2, states + kr_2/2)
     kr_4 = h * fgfunc(t + h, states + kr_3)
     return states + (kr_1 + 2*kr_2 + 2*kr_3 + kr_4) / 6
-
 
 
 # Run RK4 step simulation for a double pendulum
@@ -65,43 +77,60 @@ def SimulateDoublePendulumRK4(h, t_start, t_end, angleX, angleY, omegaX, omegaY)
 
     return t_array, energy_array, *states.T
 
+def SimDPRK4E(h, t_start, t_end, angleX, angleY, omegaX, omegaY):
+    num_steps = int((t_end - t_start)/h)
+    t = t_start
+
+    states = np.zeros((num_steps + 1, 4))
+    states[0] = np.array([angleX, angleY, omegaX, omegaY])
+
+    energy_array = np.zeros(num_steps + 1)
+    energy_array[0] = E_mlambda(angleX, angleY, omegaX, omegaY)
+
+    for i in np.arange(num_steps):
+        states[i + 1] = CalculateDPRK4(h, t, *states[i])
+
+        t = t + h
+
+        energy_array[i + 1] = E_mlambda(*states[i + 1])
+
+    return energy_array
+
+
+
+
+
 # time to define all functions and expressions
 print(time.time() - timestamp)
 timestamp = time.time()
 
 # Run the simulation
-t_array, E_m_array, anX_sim, anY_sim, omX_sim, omY_sim = SimulateDoublePendulumRK4(0.001, 0, 20, -1, 2, 0, 0)
 
-E_d = (np.mean(abs(E_m_array - E_m_array[0])) / E_m_array[0])
+a = 16
+t_end = 20
+h = 0.001
 
+color = 'hot'
+ext = (0, 2*np.pi, 0, 2*np.pi)
 
-# Time to run sim
-print(time.time() - timestamp)
+EdTable = np.zeros((a, a))
+EdStDev = np.zeros((a, a))
 
-
-if True:
-    # graph of angles over time
-    plt.plot(t_array, anX_sim, '-b')
-    plt.plot(t_array, anY_sim, '-r')
-    plt.show()
-
-
-    # evergy over time, tight
-    plt.plot(t_array, E_m_array, '-b')
-    plt.axis("tight")
-    plt.show()
+for i, theta in enumerate(np.linspace(0, 2*np.pi, a)):
+    for j, phi in enumerate(np.linspace(0, 2*np.pi, a)):
+        E_m_array = SimDPRK4E(h, 0, t_end, theta, phi, 0, 0)
+        EdTable[j, i] = EnergyDeviation(E_m_array)
+        EdStDev[j, i] = StDev(E_m_array)
+    print(time.time() - timestamp)
 
 
-    # an assortment of data
-    print("Starting E_m:", E_m_array[0])
-    print("E max - min:", max(E_m_array) - min(E_m_array))
-    print("Largest percentual deviation: " + str(100*(max(E_m_array) - min(E_m_array))/E_m_array[0]) + "%")
-    print(np.std(E_m_array, ddof=0))
+print(EdTable)
+print(EdStDev)
 
-
-# scaled and absoluted energy to visualize deviation from start, tight
-plt.plot(t_array, np.abs(E_m_array - E_m_array[0]), '-r')
-plt.axis("tight")
+plt.imshow(EdTable, cmap=color, extent=ext, interpolation=None, origin='lower')
+plt.colorbar()
 plt.show()
 
-
+plt.imshow(EdStDev, cmap=color, extent=ext, interpolation=None, origin='lower')
+plt.colorbar()
+plt.show()

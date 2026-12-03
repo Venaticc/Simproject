@@ -23,11 +23,6 @@ def EnergyErrorSTD(energy_array, sigma_width = 5, res = 100):
     pdf_map = list(map(pdf,resolution))
     return resolution, pdf_map, mean, stdev
 
-def EnergyDeviation(energy_array):
-    zeroed_array = energy_array - energy_array[0]
-    zeroed_array *= zeroed_array
-    return zeroed_array, np.sum(zeroed_array)
-
 X2lambda = sp.lambdify((X0, Y0, X1, Y1), X2)
 
 Y2lambda = sp.lambdify((X0, Y0, X1, Y1), Y2)
@@ -76,9 +71,6 @@ print(mean, stdev)
 
 plt.plot(res, pdf_array)
 plt.show()
-
-Edsq_array, E_dev = EnergyDeviation(E_m_array)
-print(E_dev)
 
 plt.plot(t_array, Edsq_array)
 plt.show()
