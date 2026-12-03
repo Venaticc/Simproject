@@ -51,18 +51,18 @@ def QuickDPRK4(h, t_start, t_end, angleX, angleY, omegaX, omegaY):
     # Skips saving angular velocities
 
     num_steps = int((t_end - t_start) / h)
-    t = t_start
 
     states = np.zeros((num_steps + 1, 4))
     states[0] = np.array([angleX, angleY, omegaX, omegaY])
 
+    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
+
     for i in np.arange(num_steps):
-        states[i + 1] = CalculateDPRK4(h, t, *states[i])
-        t += h
+        states[i + 1] = CalculateDPRK4(h, t_array[i], *states[i])
 
     states = states.T
 
-    return np.linspace(t_start, t_end, num_steps + 1, endpoint=True), states[0], states[1]
+    return t_array, states[0], states[1]
 
 
 t_array, anX_sim, anY_sim = QuickDPRK4(h, 0, 50, m.pi/2, m.pi, 0, 0)

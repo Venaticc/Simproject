@@ -1,4 +1,3 @@
-import math as m
 import numpy as np
 import sympy as sp
 import matplotlib.pyplot as plt
@@ -66,20 +65,17 @@ def SimulateDoublePendulumRK4(h, t_start, t_end, angleX, angleY, omegaX, omegaY)
     energy_array = np.zeros(num_steps + 1)
     energy_array[0] = E_mlambda(angleX, angleY, omegaX, omegaY)
 
-    for i in np.arange(num_steps):
-        states[i + 1] = CalculateDPRK4(h, t, *states[i])
+    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
 
-        t = t + h
+    for i in np.arange(num_steps):
+        states[i + 1] = CalculateDPRK4(h, t_array[i], *states[i])
 
         energy_array[i + 1] = E_mlambda(*states[i + 1])
-
-    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
 
     return t_array, energy_array, *states.T
 
 def SimDPRK4E(h, t_start, t_end, angleX, angleY, omegaX, omegaY):
     num_steps = int((t_end - t_start)/h)
-    t = t_start
 
     states = np.zeros((num_steps + 1, 4))
     states[0] = np.array([angleX, angleY, omegaX, omegaY])
@@ -87,17 +83,14 @@ def SimDPRK4E(h, t_start, t_end, angleX, angleY, omegaX, omegaY):
     energy_array = np.zeros(num_steps + 1)
     energy_array[0] = E_mlambda(angleX, angleY, omegaX, omegaY)
 
-    for i in np.arange(num_steps):
-        states[i + 1] = CalculateDPRK4(h, t, *states[i])
+    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
 
-        t = t + h
+    for i in np.arange(num_steps):
+        states[i + 1] = CalculateDPRK4(h, t_array[i], *states[i])
 
         energy_array[i + 1] = E_mlambda(*states[i + 1])
 
     return energy_array
-
-
-
 
 
 # time to define all functions and expressions

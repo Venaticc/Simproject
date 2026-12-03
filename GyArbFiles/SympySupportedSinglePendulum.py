@@ -53,15 +53,12 @@ def SimulateSPESM(h, t_start, t_end, angleX, omegaX):
     energy_array = np.zeros(num_steps + 1)
     energy_array[0] = E_mlambda(angleX, omegaX)
 
-    for i in np.arange(num_steps):
-        states[i + 1] = CalculateSPESM(h, t, *states[i])
-        print(states[i + 1])
+    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
 
-        t = t + h
+    for i in np.arange(num_steps):
+        states[i + 1] = CalculateSPESM(h, t_array[i], *states[i])
 
         energy_array[i + 1] = E_mlambda(*states[i + 1])
-
-    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
 
     return t_array, energy_array, *states.T
 

@@ -1,4 +1,3 @@
-import math as m
 import numpy as np
 import sympy as sp
 import matplotlib.pyplot as plt
@@ -46,17 +45,17 @@ def CalculateDPRK4(h, t, angleX, angleY, omegaX, omegaY):
 def SimDPRK4Lyapunov(h, t_start, t_end, angleX, angleY, omegaX, omegaY, epsilon, renorm_every):
     num_steps = int((t_end - t_start)/h)
 
-    t = t_start
-
     states = np.array([angleX, angleY, omegaX, omegaY])
 
     statesprime = states + np.array([epsilon, 0, 0, 0])
 
     Sigma = 0
+
+    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
+
     for i in np.arange(num_steps):
-        states = CalculateDPRK4(h, t, *states)
-        statesprime = CalculateDPRK4(h, t, *statesprime)
-        t = t + h
+        states = CalculateDPRK4(h, t_array[i], *states)
+        statesprime = CalculateDPRK4(h, t_array[i], *statesprime)
 
         if (i + 1) % renorm_every == 0:
             delta = np.linalg.norm(np.subtract(statesprime, states))

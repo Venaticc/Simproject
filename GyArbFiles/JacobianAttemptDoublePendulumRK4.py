@@ -1,4 +1,3 @@
-import math as m
 import numpy as np
 import sympy as sp
 import matplotlib.pyplot as plt
@@ -57,12 +56,12 @@ def SimDPRK4LySpectrum(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q):
         raise ValueError('h must divide cleanly')
     num_q, num_steps = int(num_q), int(num_steps)
 
-    t = t_start
-
     states = np.array([angleX, angleY, omegaX, omegaY])
     Q = np.eye(4)
     I = np.eye(4)
     Sigma = np.zeros(4)
+
+    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
 
     for i in np.arange(num_steps):
         J = np.array(Jlambda(*states))
@@ -72,9 +71,7 @@ def SimDPRK4LySpectrum(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q):
         if i >= num_q:
             Sigma += np.log(np.abs(np.diag(R)))
 
-        states = np.array(CalculateDPRK4(h, t, *states))
-        t += h
-
+        states = np.array(CalculateDPRK4(h, t_array[i], *states))
 
     return Sigma / ((num_steps - num_q) * h)
 
@@ -85,12 +82,12 @@ def QuickDPRK4LySpec(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q, QR_
         raise ValueError('h must divide cleanly')
     num_q, num_steps = int(num_q), int(num_steps)
 
-    t = t_start
-
     states = np.array([angleX, angleY, omegaX, omegaY])
     Q = np.eye(4)
     I = np.eye(4)
     Sigma = np.zeros(4)
+
+    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
 
     for i in np.arange(num_steps):
         J = np.array(Jlambda(*states))
@@ -102,8 +99,7 @@ def QuickDPRK4LySpec(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q, QR_
             if i >= num_q:
                 Sigma += np.log(np.abs(np.diag(R)))
 
-        states = np.array(CalculateDPRK4(h, t, *states))
-        t += h
+        states = np.array(CalculateDPRK4(h, t_array[i], *states))
 
     return Sigma / ((num_steps // QR_every - num_q // QR_every) * QR_every * h)
 
@@ -114,12 +110,12 @@ def QuickDPRK4Lymax(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q, QR_e
         raise ValueError('h must divide cleanly')
     num_q, num_steps = int(num_q), int(num_steps)
 
-    t = t_start
-
     states = np.array([angleX, angleY, omegaX, omegaY])
     Q = np.eye(4)
     I = np.eye(4)
     Sigma = 0
+
+    t_array = np.linspace(t_start, t_end, num_steps + 1, endpoint=True)
 
     for i in np.arange(num_steps):
         J = np.array(Jlambda(*states))
@@ -131,8 +127,7 @@ def QuickDPRK4Lymax(h, t_start, t_end, angleX, angleY, omegaX, omegaY, t_q, QR_e
             if i >= num_q:
                 Sigma += np.log(np.abs(R[0,0]))
 
-        states = np.array(CalculateDPRK4(h, t, *states))
-        t += h
+        states = np.array(CalculateDPRK4(h, t_array[i], *states))
 
     return Sigma / ((num_steps // QR_every - num_q // QR_every) * QR_every * h)
 
