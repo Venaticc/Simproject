@@ -127,3 +127,6 @@ plt.show()
 plt.imshow(EdStDev, cmap=color, extent=ext, interpolation=None, origin='lower')
 plt.colorbar()
 plt.show()
+
+np.save(f'EdTableDPRK4{a}x{a}.npy', EdTable)
+np.save(f'EdStDevDPRK4{a}x{a}.npy', EdStDev)
