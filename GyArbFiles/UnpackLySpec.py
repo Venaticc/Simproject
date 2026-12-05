@@ -2,9 +2,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-LySpec = np.load('LySpec32x32.npy', allow_pickle=True)
-EdTable = np.load('EdTableDPRK432x32.npy')
+LySpec = np.load('LySpec64x64.npy', allow_pickle=True)
+#EdTable = np.load('EdTableRK432x32.npy')
 lsshape = LySpec.shape
+print(lsshape)
 
 def HeatMapPlot(table, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray'):
     plt.imshow(table, cmap=color, extent=ext, interpolation=None, origin='lower')
@@ -13,16 +14,14 @@ def HeatMapPlot(table, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray'):
 
 def LySpecDecoder(LySpec, lambda_index=0, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray', show=False):
     lambda_itable = np.zeros(lsshape)
-    max_val = 0
 
     for i in range(LySpec.shape[1]):
         for j in range(LySpec.shape[0]):
             lambda_itable[j, i] = LySpec[j, i][lambda_index]
-            if LySpec[j, i][lambda_index] > max_val:
-                max_val = LySpec[j, i][lambda_index]
 
     if show:
-        HeatMapPlot(lambda_itable, ext, color)
+        HeatMapPlot(lambda_itable, ext=ext, color=color)
+        return lambda_itable
     else:
         return lambda_itable
 
@@ -31,3 +30,22 @@ def LymaxDecoder(lambda_1table, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray'):
 
 def LySpecEdCorr(LySpec, lambda_index=0, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray', show=False):
     lambda_1table = LySpecDecoder(LySpec, show=False)
+
+def LySpecChaos(LySpec, lambda_index=0, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray'):
+    lambda_1table = LySpecDecoder(LySpec, show=True)
+
+    l1tshape = lambda_1table.shape
+
+    for i in range(l1tshape[1]):
+        for j in range(l1tshape[0]):
+            if lambda_1table[j, i] == 0:
+                pass
+            elif lambda_1table[j, i] > 0:
+                lambda_1table[j, i] = 100
+            elif lambda_1table[j, i] < 0:
+                lambda_1table[j, i] = -100
+
+    HeatMapPlot(lambda_1table, ext, color)
+
+
+LySpecChaos(LySpec)
