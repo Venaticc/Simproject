@@ -26,7 +26,7 @@ def EnergyDeviation(arr):
     else:
         return np.mean(abs(arr - arr[0])) / arr[0]
 
-# standard deviation, dd0f = 1 for sample
+# standard deviation, ddof = 1 for sample
 def StDev(arr):
     return np.std(arr, ddof=0)
 
