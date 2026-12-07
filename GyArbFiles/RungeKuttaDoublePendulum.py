@@ -18,6 +18,7 @@ E_m, X0, Y0, X1, Y1, X2, Y2 = cf.DeriveFunctionsDP(symbolvalues)
 
 E_mlambda = sp.lambdify((X0, Y0, X1, Y1), E_m)
 
+
 # way to measure how much the energy trails of the correct value of arr[0]
 def EnergyDeviation(arr):
     # if arr[0] is zero the pendulum must remain at zero, and so must equal zero

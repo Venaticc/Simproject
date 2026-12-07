@@ -68,6 +68,13 @@ def Normalize(table):
     table = (table - table_min) / (table_max - table_min)
     return table
 
+def Equalize(table):
+    table_min = np.min(table)
+    table_max = np.max(table)
+    table = (table - table_min) / table_max
+    return table
+
+
 def StandardizeLySpecEdTable(LySpec, EdTable, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray', ddof=0):
     lambda_1table = LySpecDecoder(LySpec, show=False)
     lambda_1table = Standardize(lambda_1table, ddof=ddof)
@@ -81,5 +88,13 @@ def NormalizeLySpecEdTable(LySpec, EdTable, ext=(0, 2*np.pi, 0, 2*np.pi), color=
     EdTable = Normalize(EdTable)
     diff = lambda_1table - EdTable
     HeatMapPlot(diff, ext, color)
+
+def EqualizeLySpecEdTable(LySpec, EdTable, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray'):
+    lambda_1table = LySpecDecoder(LySpec, show=False)
+    lambda_1table = Equalize(lambda_1table)
+    EdTable = Equalize(EdTable)
+    ratio = lambda_1table / EdTable
+    HeatMapPlot(ratio, ext, color)
+
 
 HeatMapPlot(np.load('EdTableRK464x64.npy'), color='hot')
