@@ -1,13 +1,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-
-LySpec = np.load('LySpec64x64.npy', allow_pickle=True)
-EdTable = np.load('EdTableRK464x64.npy')
-
-if LySpec.shape != EdTable.shape:
-    raise ValueError('LySpec and EdTable must have the same shape')
-
+if False:
+    LySpec = np.load('LySpec64x64.npy', allow_pickle=True)
+    EdTable = np.load('EdTableRK464x64.npy')
+    if LySpec.shape != EdTable.shape:
+        raise ValueError('LySpec and EdTable must have the same shape')
 
 def HeatMapPlot(table, ext=(0, 2*np.pi, 0, 2*np.pi), color='gray'):
     plt.imshow(table, cmap=color, extent=ext, interpolation=None, origin='lower')

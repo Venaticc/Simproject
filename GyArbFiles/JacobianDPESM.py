@@ -128,28 +128,59 @@ timestamp = time.time()
 
 
 # run the simulation
-a = 16 # - - -
-b = a # | | |
-completeLySpec = np.empty((b, a), dtype=object)
+def QuickDPESMLymaxTABLE():
+    a = 2 # - - -
+    b = a # | | |
+    completeLySpec = np.empty((b, a), dtype=np.float64)
 
-ext = (0, 2*np.pi, 0, 2*np.pi)
-color = 'gray'
+    ext = (0, 2*np.pi, 0, 2*np.pi)
+    color = 'gray'
 
-for i, theta in enumerate(np.linspace(0, 2*np.pi, a)):
-    for j, phi in enumerate(np.linspace(0, 2*np.pi, b)):
-        LySpec1 = QuickDPESMLySpec(0.001, 0, 100, theta, phi, 0, 0, 10, 20)
-        completeLySpec[j, i] = LySpec1
-        print(type(LySpec1))
+    for i, theta in enumerate(np.linspace(0, 2*np.pi, a)):
+        for j, phi in enumerate(np.linspace(0, 2*np.pi, b)):
+            LySpec1 = QuickDPESMLymax(0.001, 0, 100, theta, phi, 0, 0, 10, 20)
+            completeLySpec[j, i] = float(LySpec1)
+        print(time.time() - timestamp)
+
+    print(completeLySpec)
+
+    import UnpackLySpec as unpack
+
+    unpack.HeatMapPlot(completeLySpec, ext=ext, color=color)
+
+    print(completeLySpec)
+    np.save(f'ESMLySpec{b}x{a}.npy', completeLySpec)
+
+    # Time to run sim
     print(time.time() - timestamp)
 
-print(completeLySpec)
 
-import UnpackLySpec as unpack
+# run the simulation, ignore unless necessary
+def QuickDPESMLySpecTABLE():
+    a = 64  # - - -
+    b = a   # | | |
+    completeLySpec = np.empty((b, a), dtype=object)
 
-unpack.LySpecDecoder(completeLySpec, show=True)
+    ext = (0, 2 * np.pi, 0, 2 * np.pi)
+    color = 'gray'
 
-print(completeLySpec)
-np.save(f'ESMLySpec{b}x{a}.npy', completeLySpec)
+    for i, theta in enumerate(np.linspace(0, 2 * np.pi, a)):
+        for j, phi in enumerate(np.linspace(0, 2 * np.pi, b)):
+            LySpec1 = QuickDPESMLySpec(0.001, 0, 100, theta, phi, 0, 0, 10, 20)
+            completeLySpec[j, i] = LySpec1
+        print(time.time() - timestamp)
 
-# Time to run sim
-print(time.time() - timestamp)
+    print(completeLySpec)
+
+    import UnpackLySpec as unpack
+
+    unpack.LySpecDecoder(completeLySpec, ext=ext, color=color, show=True)
+
+    print(completeLySpec)
+    np.save(f'ESMLySpec{b}x{a}.npy', completeLySpec)
+
+    # Time to run sim
+    print(time.time() - timestamp)
+
+
+QuickDPESMLySpecTABLE()
