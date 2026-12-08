@@ -80,7 +80,3 @@ def NormalizeLySpecEdTable(LySpec, EdTable, ext=(0, 2*np.pi, 0, 2*np.pi), color=
     EdTable = Normalize(EdTable)
     diff = EdTable - lambda_1table
     HeatMapPlot(diff, ext, color)
-
-
-StandardizeLySpecEdTable(LySpec, EdTable, color='hot')
-NormalizeLySpecEdTable(LySpec, EdTable, color='hot')
