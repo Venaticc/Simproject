@@ -22,10 +22,8 @@ E_mlambda = sp.lambdify((X0, Y0, X1, Y1), E_m)
 # way to measure how much the energy trails of the correct value of arr[0]
 def EnergyDeviation(arr):
     # if arr[0] is zero the pendulum must remain at zero, and so must equal zero
-    if arr[0] == 0:
-        return 0
-    else:
-        return np.mean(abs(arr - arr[0])) / arr[0]
+    arr_shift = np.roll(arr, 1)
+    return np.mean(np.abs(arr_shift - arr)[:-1]) / arr[0]
 
 # standard deviation, ddof = 1 for sample
 def StDev(arr):
@@ -98,8 +96,17 @@ def SimDPRK4E(h, t_start, t_end, angleX, angleY, omegaX, omegaY):
 print(time.time() - timestamp)
 timestamp = time.time()
 
-# Run the simulation
 
+
+
+# Run the simulation
+E_m_array = SimDPRK4E(0.001, 0, 20, np.pi, 1, 0, 0)
+E_m_array[0] = 0
+print(EnergyDeviation(E_m_array))
+
+print(time.time() - timestamp)
+
+"""
 a = 16
 t_end = 20
 h = 0.001
@@ -107,8 +114,11 @@ h = 0.001
 color = 'hot'
 ext = (0, 2*np.pi, 0, 2*np.pi)
 
+
+
 EdTable = np.zeros((a, a))
 EdStDev = np.zeros((a, a))
+
 
 for i, theta in enumerate(np.linspace(0, 2*np.pi, a)):
     for j, phi in enumerate(np.linspace(0, 2*np.pi, a)):
@@ -121,6 +131,7 @@ for i, theta in enumerate(np.linspace(0, 2*np.pi, a)):
 print(EdTable)
 print(EdStDev)
 
+
 plt.imshow(EdTable, cmap=color, extent=ext, interpolation=None, origin='lower')
 plt.colorbar()
 plt.show()
@@ -131,3 +142,5 @@ plt.show()
 
 np.save(f'EdTableDPRK4{a}x{a}.npy', EdTable)
 np.save(f'EdStDevDPRK4{a}x{a}.npy', EdStDev)
+
+"""
